@@ -5,7 +5,7 @@ description: Use when writing, rewriting, updating or scheduling a blog or SEO a
 
 # Menulis artikel blog
 
-Satu artikel melewati enam tahap berurutan. Tiap tahap meninggalkan bukti di berkas, dan skrip gerbang memeriksa bukti itu sebelum artikel dipasang.
+Satu artikel melewati tujuh tahap berurutan. Tiap tahap meninggalkan bukti di berkas, dan skrip gerbang memeriksa bukti itu sebelum artikel dipasang.
 
 **Aturan inti:** artikel yang belum lolos gerbang adalah draf. Draf tidak dijadwalkan dan tidak disebut "siap".
 
@@ -18,7 +18,7 @@ Satu artikel melewati enam tahap berurutan. Tiap tahap meninggalkan bukti di ber
 
 Muat tiap skill lewat alat skill milik agenmu. Kalau tidak terdaftar, baca `~/.agents/skills/<nama>/SKILL.md`, lalu `~/.claude/skills/<nama>/SKILL.md`.
 
-## Enam tahap
+## Tujuh tahap
 
 | # | Tahap | Skill yang WAJIB dimuat | Bukti |
 |---|---|---|---|
@@ -26,8 +26,9 @@ Muat tiap skill lewat alat skill milik agenmu. Kalau tidak terdaftar, baca `~/.a
 | 2 | Draf | `antislop` + `antislop-copywriting` (mode during, jangan bertanya) | `artikel/NN-slug.html` |
 | 3 | Audit | `seo-content` | bagian `## Audit` di brief: skor, temuan, perbaikannya |
 | 4 | Sunting | `unslop-seo` | skrip pemeriksanya `0 hits` |
-| 5 | Sampul | `seo-blog-images` + `gflow-cli` | `artikel/gambar/slug.jpg` |
-| 6 | Terbit | `seo-schema` hanya jika dibutuhkan | status di rencana |
+| 5 | Cek fakta | tidak ada, ikuti langkah di bawah | bagian `## Cek fakta` di brief |
+| 6 | Sampul | `seo-blog-images` + `gflow-cli` | `artikel/gambar/slug.jpg` |
+| 7 | Terbit | `seo-schema` hanya jika dibutuhkan | status di rencana |
 
 Ikuti folder dan format berkas proyek kalau berbeda.
 
@@ -51,7 +52,26 @@ Ikuti folder dan format berkas proyek kalau berbeda.
 
 **4. Sunting.** Jalankan skrip pemeriksa dari `unslop-seo`. Skrip itu hanya mengenal klise bahasa Inggris, jadi baca juga seluruh teks sekali untuk klise Indonesia dan cocokkan tiap angka dengan bagian Sumber.
 
-**5. Sampul.** 16:9, lebar minimal 1200 px, maksimal 350 KB, tanpa tulisan dan angka. Subjek yang punya wujud asli memakai gambar resminya sebagai referensi:
+**5. Cek fakta.** Dikerjakan setelah teks selesai disunting. Catatan di Sumber bisa salah salin, jadi buka ulang tiap sumber sekarang dan cari klaimnya di sana. Periksa semua yang bisa dibantah pembaca: angka, tanggal, nama, status, "pertama", "terpanjang". Tulis hasilnya di brief, satu baris per klaim atau per kelompok angka dari sumber yang sama:
+
+```markdown
+## Cek fakta
+Dicek 2027-01-08.
+| Klaim di artikel | Sumber yang dibuka | Isi di sumber | Status |
+|---|---|---|---|
+| Judul A 130 episode | https://... | 130 entri, terakhir "TAMAT" | COCOK |
+| Judul B 98 episode | https://... | 89 entri | DIPERBAIKI |
+```
+
+Status yang lolos: `COCOK`, `DIPERBAIKI` (artikel dan Sumber sudah dibetulkan), `DIBUANG` (klaim dihapus dari artikel). Sumber yang tidak bisa dibuka ditulis `BELUM`; cari sumber lain atau buang klaimnya. Cuplikan hasil pencarian dan ingatan bukan sumber. Lalu cek semua tautan:
+
+```bash
+python3 ~/.agents/skills/article-writing-skills/scripts/cek_tautan.py artikel/NN-slug.html
+```
+
+Tautan `MATI` diganti atau dibuang. Satu pengecualian: artikel sendiri yang sudah terjadwal terbit lebih dulu; cocokkan alamatnya dengan rencana.
+
+**6. Sampul.** 16:9, lebar minimal 1200 px, maksimal 350 KB, tanpa tulisan dan angka. Subjek yang punya wujud asli memakai gambar resminya sebagai referensi:
 
 ```bash
 gflow image i2i "<perintah singkat>, no text" --ref resmi.jpg --model nano3 --aspect 16:9 --out DIR
@@ -60,7 +80,7 @@ sips -Z 1600 -s format jpeg -s formatOptions 80 hasil.png --out artikel/gambar/s
 
 Buka dan lihat gambarnya. Kalau Flow menampilkan "unusual activity", berhenti dan laporkan; jangan mengulang. Sesi habis: `gflow auth renew`.
 
-**6. Gerbang, lalu terbit.**
+**7. Gerbang, lalu terbit.**
 
 ```bash
 python3 ~/.agents/skills/article-writing-skills/scripts/cek_artikel.py brief/NN-slug.md artikel/NN-slug.html artikel/gambar/slug.jpg
@@ -81,6 +101,7 @@ Simpan versi lama di `arsip/` dulu. Pakai mode perbaikan di `seo-content-brief`:
 | "Artikelnya pendek" | Artikel pendek menghasilkan brief pendek, bukan tanpa brief. |
 | "Saya sudah tahu aturan skill itu" | Muat skill-nya. Isinya berubah. |
 | "Ini pengetahuan umum" | Cari sumbernya, tandai sebagai pendapat, atau buang. |
+| "Angkanya sudah ada di Sumber" | Sumber adalah catatanmu sendiri. Buka ulang halamannya. |
 | "Auditnya sudah dilakukan sambil menulis" | Audit dibuktikan dengan bagian `## Audit`. |
 
 Satu tahap tidak bisa dijalankan (alat rusak, masuk akun, batas dari pemilik): selesaikan tahap lain, biarkan artikel sebagai draf, dan sebut tahap itu di baris pertama laporan.

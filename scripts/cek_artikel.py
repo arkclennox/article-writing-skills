@@ -37,12 +37,16 @@ if os.path.isfile(fb):
     def bagian(n):
         m = re.search(r'^#{2,3} ' + n + r'[^\n]*\n(.*?)(?=^#{2,3} |\Z)', b, re.M | re.S | re.I)
         return m.group(1).strip() if m else ''
-    for n in ('Search Intent', 'Competitor Analysis', 'Winning Outline', 'Unique Angle', 'Audit', 'Pasang', 'Sumber'):
+    for n in ('Search Intent', 'Competitor Analysis', 'Winning Outline', 'Unique Angle', 'Audit', 'Cek fakta', 'Pasang', 'Sumber'):
         cek(bagian(n), f'brief: bagian "{n}" kosong atau tidak ada')
     baris = [r for r in bagian('Competitor Analysis').splitlines() if re.match(r'\|\s*\d', r)]
     cek(len(baris) >= 3, f'brief: pesaing baru {len(baris)}, minimal 3')
     cek(re.search(r'\d+\s*/\s*100', bagian('Audit')), 'brief: Audit belum memuat skor /100')
     cek(re.search(r'https?://', bagian('Sumber')), 'brief: Sumber belum memuat alamat')
+    fakta = [[s.strip() for s in r.strip().strip('|').split('|')] for r in bagian('Cek fakta').splitlines() if r.lstrip().startswith('|')]
+    fakta = [r for r in fakta if not re.fullmatch(r'[-: ]*', ''.join(r)) and r[-1].lower() != 'status']
+    cek(fakta, 'brief: Cek fakta belum memuat baris klaim')
+    for r in fakta: cek(r[-1].strip('`*') in ('COCOK', 'DIPERBAIKI', 'DIBUANG'), f'Cek fakta: "{r[0][:50]}" berstatus "{r[-1]}"')
     p = dict((k.lower(), v.strip()) for k, v in re.findall(r'^- (Judul|Deskripsi|Slug|Alt|Jadwal):(.*)$', bagian('Pasang'), re.M | re.I))
     for k in ('judul', 'deskripsi', 'slug', 'alt', 'jadwal'): cek(p.get(k), f'Pasang: "{k}" kosong')
     cek(len(p.get('judul', '')) <= 60, 'judul lebih dari 60 karakter')
