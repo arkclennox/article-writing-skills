@@ -81,3 +81,7 @@ The script checks form, not truth. Facts still have to be compared with their so
 - `SKILL.md`: the workflow
 - `references/blogger.md`: how to install and schedule a post in Blogger's editor, with its known traps
 - `scripts/cek_artikel.py`: the gate
+
+## License
+
+[MIT](LICENSE). The required skills listed above have their own licenses.
