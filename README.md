@@ -2,6 +2,8 @@
 
 An agent skill that takes a blog article from keyword to scheduled post in seven ordered stages. Each stage leaves evidence in a file, and a gate script checks that evidence before the article may be published.
 
+📖 Full guide: [English](https://www.arkclennox.com/claude-writing-skill-for-blog-articles.html) · [Bahasa Indonesia](https://www.arkclennox.com/id/menulis-artikel-dengan-ai.html)
+
 It exists because agents skip steps when told to hurry. In a single before/after test with the same "be quick" request, the agent without this skill skipped the brief, the competitor analysis and the audit. With the skill it did all three, and kept the article as a draft because the cover image was missing.
 
 > The skill's instructions and the script's messages are written in Indonesian. The workflow works for articles in any language.
